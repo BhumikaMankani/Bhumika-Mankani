@@ -1,0 +1,643 @@
+{%- comment -%}
+  Shoplook Product Popup
+  - Color swatches (button style, vertical divider)
+  - Size select dropdown
+  - Variant matching engine (vanilla JS)
+  - Swatch availability: unavailable combos get strikethrough + disabled
+  - Add to cart: disabled while sold out / no variant selected, text never changes
+  - Cart bubble updated via Shopify section rendering
+  - Vanilla JS only, no dependencies
+
+  ASSUMPTIONS (adjust to match your theme):
+  1. Your cart icon bubble lives in a section called "cart-icon-bubble"
+     with a wrapper element id="cart-icon-bubble". Change CART_BUBBLE_SECTION
+     / CART_BUBBLE_SELECTOR below if your theme names it differently.
+  2. The "Color" and "Size" option names are matched case-insensitively.
+     If your product uses different option names, update OPTION_NAME_COLOR /
+     OPTION_NAME_SIZE in the schema settings.
+{%- endcomment -%}
+
+<div class="shoplook-popup" id="shoplook-popup-{{ block.id }}" data-shoplook-popup="{{ block.id }}" hidden>
+  <div class="shoplook-popup_content">
+      <button type="button" class="shoplook-popup-close" data-shoplook-close="{{ block.id }}" aria-label="{{ 'accessibility.close' | t: default: 'Close' }}">
+        {% render 'close' %}
+      </button>
+
+      <div class="product_main-details">
+        <div class="shoplook-popup-image-link">
+          {%- if product.featured_image != blank -%}
+            <img
+              class="shoplook-popup-image"
+              id="shoplook-popup-image-{{ block.id }}"
+              src="{{ product.featured_image | image_url: width: 160 }}"
+              loading="lazy"
+              width="80"
+              height="80"
+              alt="{{ product.featured_image.alt | escape }}"
+            >
+          {%- endif -%}
+        </div>
+
+        <div class="shoplook-popup-info">
+          <a href="{{ product.url }}" class="shoplook-popup-title">
+            <h3>{{ product.title }}</h3>
+          </a>
+          <div class="shoplook-popup-price" id="shoplook-popup-price-{{ block.id }}">
+            {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+              <span class="shoplook-popup-price--sale">{{ product.selected_or_first_available_variant.price | money }}</span>
+              <span class="shoplook-popup-price--compare">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
+            {%- else -%}
+              <span>{{ product.selected_or_first_available_variant.price | money }}</span>
+            {%- endif -%}
+          </div>
+          {%- if product.metafields.custom.short_content != blank -%}
+            <div class="shoplook-short-content">
+              {{ product.metafields.custom.short_content | metafield_tag }}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="shoplook-options" data-shoplook-options>
+        {%- for option in product.options_with_values -%}
+          {%- assign option_name_down = option.name | downcase -%}
+          {% assign size_option_name = section.settings.size_option_name | downcase %}
+          {%  assign color_option_name = section.settings.color_option_name | downcase %}
+          <div class="shoplook-option" data-option-position="{{ option.position }}" data-option-name="{{ option_name_down }}">
+            <p class="shoplook-option-label">{{ option.name }}</p>
+
+            {%- if option_name_down == color_option_name -%}
+              <div class="shoplook-swatches" role="group" aria-label="{{ option.name }}">
+                {%- for value in option.values -%}
+                  {% comment %} {% assign color_meta = blank %}
+                  {% for variant in product.variants %}
+                    {% if variant.option1 == value %}
+                      {% assign color_meta = variant.metafields.custom.color.value %}
+                      {% break %}
+                    {% endif %}
+                  {% endfor %} {% endcomment %}
+                  <button
+                    type="button"
+                    class="shoplook-swatch{% if option.selected_value == value %} is-selected{% endif %}"
+                    data-option-position="{{ option.position }}"
+                    data-value="{{ value | escape }}"
+                  >
+                    <span class="shoplook-swatch-text">{{ value }}</span>
+                  </button>
+                {%- endfor -%}
+              </div>
+
+            {%- elsif option_name_down == size_option_name -%}
+              <div class="shoplook-custom-select" data-custom-select>
+
+        <button
+            type="button"
+            class="shoplook-custom-select__trigger"
+            data-trigger>
+
+            <span data-selected>
+                {{ section.settings.size_placeholder }}
+            </span>
+
+            <span class="custom_button_select_trigger">
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.06067 1.06067L7.06067 7.06067L13.0607 1.06067" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+              </svg>
+            </span>
+        </button>
+
+        <div
+            class="shoplook-custom-select__dropdown"
+            data-dropdown>
+
+            {% for value in option.values %}
+                <button
+                    type="button"
+                    class="shoplook-custom-option {% if option.selected_value == value %}is-active{% endif %}"
+                    data-value="{{ value }}">
+                    {{ value }}
+                </button>
+            {% endfor %}
+
+        </div>
+
+        <select
+            class="shoplook-size-select"
+            hidden
+            data-option-position="{{ option.position }}">
+
+            {% for value in option.values %}
+                <option
+                    value="{{ value }}"
+                    {% if option.selected_value == value %}selected{% endif %}>
+                    {{ value }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+      </div>
+          {% comment %} <div class="shoplook-select-wrap">
+            <select class="shoplook-size-select" data-option-position="{{ option.position }}">
+              <option value="" data-placeholder disabled {% if option.selected_value == blank %}selected{% endif %}>
+                {{ block.settings.size_placeholder | default: 'Choose your size' }}
+              </option>
+              {%- for value in option.values -%}
+                <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+            <span class="shoplook-select-chevron" aria-hidden="true">
+              <svg width="14" height="9" viewBox="0 0 14 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>  {% endcomment %}
+
+        {%- else -%}
+          {%- comment -%} Fallback: render any other option as a plain select {%- endcomment -%}
+          <div class="shoplook-select-wrap">
+            <select class="shoplook-generic-select" data-option-position="{{ option.position }}">
+              {%- for value in option.values -%}
+                <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+
+  <button
+    type="button"
+    class="shoplook-add-to-cart button button--primary"
+    id="shoplook-add-to-cart-{{ block.id }}"
+    data-shoplook-add-to-cart
+    data-product-handle="{{ product.handle }}"
+    {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+  >
+    <span class="shoplook-atc-text">{{ block.settings.add_to_cart_text | default: 'Add to cart' }}</span>
+    <span class="shoplook-atc-arrow" aria-hidden="true">
+      <svg width="36" height="12" viewBox="0 0 36 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0.75 4.77295L9.20657e-08 4.77295L-9.20657e-08 6.27295L0.75 6.27295L0.75 4.77295ZM34.9798 6.05328C35.2727 5.76039 35.2727 5.28551 34.9798 4.99262L30.2068 0.21965C29.9139 -0.0732432 29.4391 -0.0732433 29.1462 0.21965C28.8533 0.512544 28.8533 0.987417 29.1462 1.28031L33.3888 5.52295L29.1462 9.76559C28.8533 10.0585 28.8533 10.5334 29.1462 10.8263C29.4391 11.1191 29.9139 11.1191 30.2068 10.8263L34.9798 6.05328ZM0.75 6.27295L34.4495 6.27295L34.4495 4.77295L0.75 4.77295L0.75 6.27295Z" fill="currentColor"/>
+      </svg>
+    </span>
+  </button>
+
+  {%- comment -%} Variant + option data for JS, no need to hit the API for matching {%- endcomment -%}
+  <script type="application/json" data-shoplook-product-json="{{ block.id }}">
+    {{ product.variants | json }}
+  </script>
+  </div>
+</div>
+
+<style>
+  .shoplook-custom-select {
+    position: relative;
+  }
+
+  .shoplook-custom-select__trigger {
+    width: 100%;
+    line-height: 18px;
+    background: none;
+    border: 0.5px solid #000;
+    position: relative;
+    padding: 10.23px 0 10.23px 14px !IMPORTANT;
+    text-align: left;
+    transition: 0.5s all ease;
+    font-size: 16px;
+    line-height: 18px;
+    letter-spacing: -2%;
+    font-family: "Jost";
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .shoplook-options {
+    font-family: 'Jost';
+  }
+
+  .shoplook-custom-select__dropdown {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    border-top: 0.5px solid #000;
+    border-bottom: 0.5px solid #000;
+    background: #fff;
+    z-index: 20;
+  }
+
+  .shoplook-custom-select.is-open span.custom_button_select_trigger svg {
+    transform: rotate(-180deg);
+  }
+
+  span.custom_button_select_trigger svg {
+    transition: 0.3s all ease;
+  }
+
+  span.custom_button_select_trigger {
+    border-left: 0.5px solid #000;
+    height: 100%;
+    width: 55px;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .shoplook-custom-select.is-open .shoplook-custom-select__dropdown {
+    display: block;
+  }
+
+  .shoplook-custom-option {
+    width: 100%;
+    font-size: 16px;
+    letter-spacing: -2%;
+    padding: 10px 16px;
+    background: transparent;
+    font-family: 'Jost';
+    border: 0;
+    cursor: pointer;
+    border-left: 0.5px solid #000 !important;
+    border-right: 0.5px solid #000 !important;
+    transition: 0.3s all ease-in-out;
+    text-align: center;
+  }
+
+  .shoplook-custom-select__dropdown {
+    max-height: 120px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  .shoplook-custom-option:hover {
+    background: #000;
+    color: #fff;
+  }
+  .shoplook-options { margin-top: 10px; margin-bottom: 40px; }
+  .shoplook-option { margin-bottom: 12px; }
+  .shoplook-option-label {     
+    font-size: 14px;
+    margin: 0 0 6px;
+    color: #333333;
+    line-height: 14px ! IMPORTANT;
+    font-family: "Jost";
+  }
+
+  .shoplook-options {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .shoplook-swatches {
+    display: flex;
+    border: 0.5px solid #000000
+  }
+  .shoplook-swatch {
+    flex: 1;
+    font-family: 'Jost';
+    letter-spacing: -2%;
+    background: none;
+    border: none;
+    border-right: 0.5px solid #000;
+    position: relative;
+    padding: 10.23px 14px ! IMPORTANT;
+    text-align: left;
+    transition: 0.5s all ease;
+    font-size: 18px;
+    line-height: 20px !important;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .shoplook-swatch:last-child { border-right: none; }
+  .shoplook-swatch.is-selected::before { width:100%; background: black; color: #fff; }
+  .shoplook-swatch.is-unavailable .shoplook-swatch-text {
+    text-decoration: line-through;
+    opacity: .45;
+  }
+
+  span.shoplook-swatch-text {
+    position: relative;
+  }
+  .shoplook-swatch.is-selected span.shoplook-swatch-text {
+    color: white;
+  }
+  .shoplook-swatch-color {
+    width: 5.807142734527588px;
+    height: 100%;
+  }
+  .shoplook-swatch::before {
+    position: absolute;
+    width: 0;
+    border-right: 0.5px solid #000;
+    content: "";
+    transition: 0.5s all ease;
+    left: 5.807142734527588px;
+    top: 0px;
+    bottom: 0px;
+    height: 100%;
+  }
+  .shoplook-swatch.is-unavailable { cursor: not-allowed; }
+
+  .shoplook-select-wrap {
+    position: relative;
+    border: 0.5px solid #000;
+  }
+  .shoplook-size-select,
+  .shoplook-generic-select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    border: none;
+    padding: 16px 40px 16px 14px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .shoplook-select-chevron {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+(function () {
+  var blockId = {{ block.id | json }};
+  var root = document.getElementById('shoplook-popup-' + blockId);
+  if (!root) return;
+
+  var customSelects = root.querySelectorAll("[data-custom-select]");
+
+  customSelects.forEach(function(wrapper){
+
+      var trigger = wrapper.querySelector("[data-trigger]");
+      var selected = wrapper.querySelector("[data-selected]");
+      var dropdown = wrapper.querySelector("[data-dropdown]");
+      var nativeSelect = wrapper.querySelector("select");
+
+      trigger.addEventListener("click", function(e){
+          e.stopPropagation();
+          wrapper.classList.toggle("is-open");
+      });
+
+      wrapper.querySelectorAll(".shoplook-custom-option").forEach(function(option){
+
+          option.addEventListener("click", function(){
+
+              wrapper.querySelectorAll(".shoplook-custom-option").forEach(function(el){
+                  el.classList.remove("is-active");
+              });
+
+              option.classList.add("is-active");
+
+              selected.textContent = option.dataset.value;
+
+              nativeSelect.value = option.dataset.value;
+
+              nativeSelect.dispatchEvent(new Event("change",{
+                  bubbles:true
+              }));
+
+              wrapper.classList.remove("is-open");
+
+          });
+
+      });
+
+  });
+
+  var CART_BUBBLE_SECTION = {{ block.settings.cart_bubble_section | default: 'cart-icon-bubble' | json }};
+  var CART_BUBBLE_SELECTOR = '#' + CART_BUBBLE_SECTION;
+
+  var variantsJsonEl = root.querySelector('script[data-shoplook-product-json="' + blockId + '"]');
+  var variants = [];
+  try {
+    variants = JSON.parse(variantsJsonEl.textContent);
+  } catch (e) {
+    variants = [];
+  }
+
+  var priceEl = document.getElementById('shoplook-popup-price-' + blockId);
+  var imageEl = document.getElementById('shoplook-popup-image-' + blockId);
+  var addToCartBtn = document.getElementById('shoplook-add-to-cart-' + blockId);
+
+  var optionInputs = root.querySelectorAll('[data-option-position]');
+  var swatchButtons = root.querySelectorAll('.shoplook-swatch');
+  var selects = root.querySelectorAll('select[data-option-position]');
+
+  // selectedOptions[position] = value (1-indexed positions, matching Shopify option1/2/3)
+  var selectedOptions = {};
+  optionInputs.forEach(function (el) {
+    var pos = el.getAttribute('data-option-position');
+    if (el.classList.contains('shoplook-swatches')) {
+      var selectedSwatch = el.querySelector('.shoplook-swatch.is-selected');
+      if (selectedSwatch) selectedOptions[pos] = selectedSwatch.getAttribute('data-value');
+    }
+  });
+  selects.forEach(function (sel) {
+    var pos = sel.getAttribute('data-option-position');
+    if (sel.value) selectedOptions[pos] = sel.value;
+  });
+
+  function moneyFormat(cents) {
+    // Falls back to a simple format if Shopify.formatMoney isn't available
+    if (window.Shopify && typeof window.Shopify.formatMoney === 'function' && window.theme_money_format) {
+      return window.Shopify.formatMoney(cents, window.theme_money_format);
+    }
+    return (cents / 100).toFixed(2).replace('.', ',') + '\u20AC';
+  }
+
+  function findVariantForOptions(options) {
+    return variants.find(function (variant) {
+      var keys = Object.keys(options);
+      return keys.every(function (pos) {
+        var variantKey = 'option' + pos;
+        return variant[variantKey] === options[pos];
+      });
+    }) || null;
+  }
+
+  function isCombinationAvailable(overrides) {
+    var testOptions = Object.assign({}, selectedOptions, overrides);
+    var keys = Object.keys(testOptions);
+    return variants.some(function (variant) {
+      var matches = keys.every(function (pos) {
+        return variant['option' + pos] === testOptions[pos];
+      });
+      return matches && variant.available;
+    });
+  }
+
+  function updateSwatchAvailability() {
+    swatchButtons.forEach(function (btn) {
+      var pos = btn.getAttribute('data-option-position');
+      var value = btn.getAttribute('data-value');
+      var override = {};
+      override[pos] = value;
+      var available = isCombinationAvailable(override);
+      btn.classList.toggle('is-unavailable', !available);
+      btn.disabled = !available;
+    });
+  }
+
+  function updateSelectAvailability() {
+    selects.forEach(function (sel) {
+      var pos = sel.getAttribute('data-option-position');
+      Array.from(sel.options).forEach(function (opt) {
+        if (opt.hasAttribute('data-placeholder')) return;
+        var override = {};
+        override[pos] = opt.value;
+        var available = isCombinationAvailable(override);
+        opt.disabled = !available;
+      });
+    });
+  }
+
+  function currentVariant() {
+    // Only resolve a variant once every option position has a value
+    console.log("selectedOptions", selectedOptions);
+    var totalPositions = optionInputs.length;
+    return findVariantForOptions(selectedOptions);
+  }
+
+  function updateUI() {
+    var variant = currentVariant();
+
+    console.log("variant________________", variant);
+    if (variant) {
+      if (priceEl) {
+        priceEl.innerHTML = variant.compare_at_price && variant.compare_at_price > variant.price
+          ? '<span class="shoplook-popup-price--sale">' + moneyFormat(variant.price) + '</span>' +
+            '<span class="shoplook-popup-price--compare">' + moneyFormat(variant.compare_at_price) + '</span>'
+          : '<span>' + moneyFormat(variant.price) + '</span>';
+      }
+      if (imageEl && variant.featured_image && variant.featured_image.src) {
+        imageEl.src = variant.featured_image.src;
+      }
+      addToCartBtn.disabled = !variant.available;
+      addToCartBtn.dataset.variantId = variant.id;
+    } else {
+      // No fully-resolved variant yet (e.g. size not chosen)
+      addToCartBtn.disabled = true;
+      delete addToCartBtn.dataset.variantId;
+    }
+
+    updateSwatchAvailability();
+    updateSelectAvailability();
+  }
+
+  swatchButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.disabled) return;
+      var group = btn.closest('.shoplook-swatches');
+      var pos = btn.getAttribute('data-option-position');
+      group.querySelectorAll('.shoplook-swatch').forEach(function (b) {
+        b.classList.remove('is-selected');
+      });
+      btn.classList.add('is-selected');
+      selectedOptions[pos] = btn.getAttribute('data-value');
+      updateUI();
+    });
+  });
+
+  selects.forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var pos = sel.getAttribute('data-option-position');
+      if (!sel.value) {
+        delete selectedOptions[pos];
+      } else {
+        selectedOptions[pos] = sel.value;
+      }
+      updateUI();
+    });
+  });
+
+  function refreshCartBubble() {
+    var url = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root
+      ? window.Shopify.routes.root
+      : '/') + '?sections=' + CART_BUBBLE_SECTION;
+
+    fetch(url)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var html = data[CART_BUBBLE_SECTION];
+        if (!html) return;
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(html, 'text/html');
+        var newBubble = doc.querySelector(CART_BUBBLE_SELECTOR);
+        var currentBubble = document.querySelector(CART_BUBBLE_SELECTOR);
+        if (newBubble && currentBubble) {
+          currentBubble.innerHTML = newBubble.innerHTML;
+        }
+      })
+      .catch(function () { /* fail silently, cart still updated server-side */ });
+  }
+
+  function trackAddToCart(variant, quantity) {
+    document.dispatchEvent(new CustomEvent('shoplook:added-to-cart', {
+      bubbles: true,
+      detail: { variantId: variant.id, quantity: quantity, productHandle: addToCartBtn.dataset.productHandle }
+    }));
+    if (window.dataLayer) {
+      window.dataLayer.push({
+        event: 'add_to_cart',
+        ecommerce: { items: [{ item_id: variant.id, quantity: quantity }] }
+      });
+    }
+  }
+
+  addToCartBtn.addEventListener('click', function () {
+    if (addToCartBtn.disabled) return;
+    var variantId = addToCartBtn.dataset.variantId;
+    if (!variantId) return;
+
+    var originalText = addToCartBtn.querySelector('.shoplook-atc-text').textContent;
+    addToCartBtn.disabled = true;
+
+    fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+    })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (err) { throw err; });
+        return res.json();
+      })
+      .then(function (item) {
+        refreshCartBubble();
+        var variant = variants.find(function (v) { return String(v.id) === String(variantId); });
+        if (variant) trackAddToCart(variant, 1);
+      })
+      .catch(function (err) {
+        console.error('Shoplook add to cart failed:', err);
+      })
+      .finally(function () {
+        addToCartBtn.querySelector('.shoplook-atc-text').textContent = originalText;
+        updateUI(); // re-checks availability/disabled state
+      });
+  });
+
+  var closeBtn = root.querySelector('[data-shoplook-close="' + blockId + '"]');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      root.hidden = true;
+    });
+  }
+
+  updateUI();
+})();
+</script>

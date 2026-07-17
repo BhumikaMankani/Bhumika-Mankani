@@ -1,0 +1,175 @@
+body {
+    --font-heading-family: "Lustria";
+    --font-body-medium-family: "Jost-medium";
+    --font-body-light-family: "Jost-light";
+}
+
+@font-face {
+  font-family: 'Jost-medium';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("//bhumika-mankani-48-teststore.myshopify.com/cdn/fonts/jost/jost_n5.7c8497861ffd15f4e1284cd221f14658b0e95d61.woff2") format("woff2"),
+       url("//bhumika-mankani-48-teststore.myshopify.com/cdn/fonts/jost/jost_n5.fb6a06896db583cc2df5ba1b30d9c04383119dd9.woff") format("woff");
+}
+
+@font-face {
+  font-family: 'Jost-light';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url("//bhumika-mankani-48-teststore.myshopify.com/cdn/fonts/jost/jost_n3.a5df7448b5b8c9a76542f085341dff794ff2a59d.woff2") format("woff2"),
+       url("//bhumika-mankani-48-teststore.myshopify.com/cdn/fonts/jost/jost_n3.882941f5a26d0660f7dd135c08afc57fc6939a07.woff") format("woff");
+}
+
+header .header__heading-link {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+body h1, body .h1 {
+    font-size: calc(var(--font-heading-scale) * 3.6rem);
+}
+
+.header_announcement_bar {
+    grid-area: navigation;
+    justify-self: center;
+}
+
+.header_announcement_bar p {
+    margin: 0;
+    color: rgba(var(--color-foreground)); 
+}
+
+body .button {
+    letter-spacing: normal;
+    font-size: 1.6rem;
+    line-height: 20px;
+    gap: 18px;
+    text-transform: uppercase;
+    min-height: 50px;
+}
+
+header .header_button {
+    padding-right: 0;
+}
+
+.button.button--primary {
+    overflow: hidden;
+    position: relative;
+}
+
+.button.button--primary:hover::before {
+    background: rgba(var(--color-button-text));
+    width:100%;
+}
+
+.button.button--primary:hover .button_text, .button.button--primary:hover .button_svg  {
+    color: rgba(var(--color-button));
+}
+
+.button.button--primary::before {
+    z-index: 1;
+    box-shadow: none;
+    transition: 0.3s all ease;
+    width: 1px;
+}
+
+.button.button--primary .button_text, .button.button--primary .button_svg {
+    position: relative;
+    z-index: 3;
+}
+
+.button.button--primary::after {
+    display: none;
+}
+
+header .header_button .button {
+    padding-left: 41px;
+    padding-right: 22px;
+    min-height: calc(4.2rem + var(--buttons-border-width) * 2);
+}
+
+a.shoplook-popup-title {
+    color: currentColor;
+    margin-bottom: 18px;
+    text-decoration: none;
+}
+
+a.shoplook-popup-title h3 {
+    font-size: 16px;
+    font-family: var(--font-body-light-family);
+    margin: 0px;
+}
+
+.shoplook-popup-price {
+    font-size: 16px;
+    line-height: 19px;   
+    font-family: 'Lustria';
+    color: rgba(var(--color-foreground));
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+.h0,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5 {
+    letter-spacing: normal;
+}
+
+/* popup css */
+.shoplook-short-content p {
+    line-height: 110.00000000000001%;
+    color: rgba(var(--color-foreground));
+    font-family: var(--font-body-light-family);
+    font-size: 14px;
+    margin: 0;
+    letter-spacing: -1%;
+}
+
+@media (min-width: 768px) {
+    .header:not(.drawer-menu).page-width, body .page-width {
+        padding-left: 2.15rem;
+        padding-right: 2.15rem;
+    }
+    /* Centering the announcement bar */
+    header.header--middle-left {
+        grid-template-columns: auto 1fr auto;
+    }
+}
+
+@media (max-width: 990px) {
+    header .header_button, .announcement_bar_mh {
+        display: none;
+    } 
+    header .header__icon .icon.icon-close {
+        height: 1.3rem;
+    }
+    header .header__icon .icon.icon-hamburger {
+        width: 18px;
+    }
+    .menu-drawer__inner-container a.button.button--primary {
+        max-width: 244px;
+        width: 100%;
+        justify-content: end;
+        padding-right: 25px;
+    }
+    .menu-drawer__inner-container .header_announcement_bar p {
+        font-size: 16px;
+        line-height: normal;
+        margin-bottom: 16px;
+    }
+    .menu-drawer__inner-container {
+        padding: 25px 1.5rem;
+        text-align: center;
+    }
+    header header-drawer div#menu-drawer {
+        height: auto;
+    }
+}

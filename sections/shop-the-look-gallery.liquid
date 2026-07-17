@@ -1,0 +1,521 @@
+{%- style -%}
+  #shoplook-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-heading {
+    text-align: {{ section.settings.heading_alignment }};
+    margin: 0 0 30px;
+  }
+
+  /* Flex grid: 3 columns desktop */
+  #shoplook-{{ section.id }} .shoplook-grid {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--grid-desktop-horizontal-spacing);
+    row-gap: var(--grid-desktop-vertical-spacing);
+  }
+
+  #shoplook-{{ section.id }} .shoplook-block {
+    flex: 0 0 calc((100% - (var(--grid-desktop-horizontal-spacing) * 2)) / 3);
+    max-width: calc((100% - (var(--grid-desktop-horizontal-spacing) * 2)) / 3);
+  }
+
+  /* 2 columns on mobile */
+  @media screen and (max-width: 749px) {
+    #shoplook-{{ section.id }} .shoplook-grid {
+      gap: 12px;
+    }
+    #shoplook-{{ section.id }} .shoplook-heading {
+      text-align: {{ section.settings.mobile_heading_alignment }};
+    }
+    #shoplook-{{ section.id }} .shoplook-block {
+      flex: 0 0 calc((100% - 12px) / 2);
+      max-width: calc((100% - 12px) / 2);
+    }
+    #shoplook-{{ section.id }} .shoplook-heading {
+      margin-bottom: 20px;
+      font-size: 22px;
+      line-height: normal;
+    }
+  }
+
+  #shoplook-{{ section.id }} .shoplook-image-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-image--placeholder svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Plus icon, positioned via block settings */
+  #shoplook-{{ section.id }} .shoplook-plus {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8F8F8E5;
+    color: #000000;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, background 0.15s ease;
+    padding: 0;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-plus:hover {
+    background: #fff;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  #shoplook-{{ section.id }} .shoplook-plus svg {
+    pointer-events: none;
+  }
+
+  /* Popup */
+  #shoplook-{{ section.id }} .shoplook-popup {
+    position: fixed;
+    z-index: 5;
+    display: flex;
+    inset: 0;
+    background: #0004;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup_content {
+    padding: 36px 17px;
+    width: 100%;
+    position: relative;
+    max-width: 311px;
+    background: #fff;
+    box-shadow: 0px 2px 4px 0px #00000033;
+  }
+
+  .shoplook-add-to-cart.button {
+    justify-content: end; 
+    gap: 28px;
+    width: 100%;
+    min-height: 45px;
+    padding-right: 35px;
+  }
+
+  span.shoplook-atc-text, .shoplook-atc-arrow {
+    position: relative;
+    z-index: 2;
+  }
+
+  
+  .shoplook-add-to-cart.button.button--primary:hover::before {
+    background: #FFF544;
+  }
+
+  .shoplook-add-to-cart.button.button--primary:hover .shoplook-atc-text, .shoplook-add-to-cart.button.button--primary:hover .shoplook-atc-arrow  {
+      color: #000;
+  }
+
+  .product_main-details {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup[hidden] {
+    display: none;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-close {
+    position: absolute;
+    top: 12.7px;
+    right: 12.7px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-image-link {
+    flex: 0 0 auto;
+    max-width: 120px;
+    max-height: 140px;
+    height: 140px;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin-top: 13px;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-title:hover {
+    text-decoration: underline;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-price--sale {
+    color: #c0392b;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  #shoplook-{{ section.id }} .shoplook-popup-price--compare {
+    text-decoration: line-through;
+    color: #999;
+  }
+
+  @media (max-width: 768px) {
+    #shoplook-{{ section.id }} {
+      padding-top: {{ section.settings.mobile_padding_top }}px;
+      padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div id="shoplook-{{ section.id }}" class="shoplook-section">
+  <div class="shoplook-container page-width">
+
+    {%- if section.settings.heading != blank -%}
+      <h2
+        class="shoplook-heading banner__heading inline-richtext {{ section.settings.heading_size }}"
+        {{ section.shopify_attributes }}
+      >
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+
+    <div class="shoplook-grid">
+      {%- for block in section.blocks -%}
+        {%- assign product = block.settings.product -%}
+        <div class="shoplook-block" {{ block.shopify_attributes }}>
+
+          <div class="shoplook-image-wrap">
+            {%- if block.settings.image != blank -%}
+              <img
+                class="shoplook-image"
+                src="{{ block.settings.image | image_url: width: 900 }}"
+                srcset="{{ block.settings.image | image_url: width: 600 }} 600w,
+                        {{ block.settings.image | image_url: width: 900 }} 900w,
+                        {{ block.settings.image | image_url: width: 1200 }} 1200w"
+                sizes="(max-width: 749px) 50vw, 33vw"
+                loading="lazy"
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.height }}"
+                alt="{{ block.settings.image.alt | escape }}"
+              >
+            {%- else -%}
+              <div class="shoplook-image shoplook-image--placeholder">
+                {{ 'image' | placeholder_svg_tag: 'shoplook-placeholder-svg' }}
+              </div>
+            {%- endif -%}
+
+            {%- if product != blank -%}
+              <button
+                type="button"
+                class="shoplook-plus"
+                style="left: {{ block.settings.plus_horizontal }}%; top: {{ block.settings.plus_vertical }}%;"
+                aria-label="View product info"
+                data-shoplook-trigger="{{ block.id }}"
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+
+              {% render 'product-popup', block: block, product: product %}
+            {%- endif -%}
+          </div>
+
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('shoplook-{{ section.id }}');
+  if (!root) return;
+
+  function closeAll(exceptId) {
+    root.querySelectorAll('.shoplook-popup').forEach(function (popup) {
+      console.log("exceptId", exceptId);
+      if (!exceptId || popup.dataset.shoplookPopup !== exceptId) {
+          document.body.style.overflow = "hidden";
+          popup.hidden = true;
+      } 
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-shoplook-trigger]');
+    var closeBtn = e.target.closest('[data-shoplook-close]');
+    var popupContent = e.target.closest('.shoplook-popup'); // NEW
+
+    if (trigger) {
+      var id = trigger.getAttribute('data-shoplook-trigger');
+      var popup = root.querySelector('#shoplook-popup-' + id);
+      if (popup) {
+        document.body.style.overflow = "hidden";
+        var isHidden = popup.hidden;
+        closeAll(id);
+        popup.hidden = !isHidden;
+      }
+      e.stopPropagation();
+      return;
+    }
+
+    if (closeBtn) {
+      var closeId = closeBtn.getAttribute('data-shoplook-close');
+      var closePopup = root.querySelector('#shoplook-popup-' + closeId);
+      if (closePopup) closePopup.hidden = true;
+      document.body.style.overflow = "visible";
+      e.stopPropagation();
+      return;
+    }
+
+    if (popupContent) {
+      // Click landed on a swatch, the size select, the price, add-to-cart, etc.
+      // Let it work — don't treat it as a "click outside" that should close the popup.
+      return;
+    }
+
+    closeAll(null);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!root.contains(e.target)) closeAll(null);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAll(null);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Shop the look gallery",
+  "tag": "section",
+  "class": "shoplook-section-wrapper",
+  "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "t:sections.image-banner.blocks.heading.settings.heading.default",
+          "label": "t:sections.image-banner.blocks.heading.settings.heading.label"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "options": [
+            {
+              "value": "h2",
+              "label": "t:sections.all.heading_size.options__1.label"
+            },
+            {
+              "value": "h1",
+              "label": "t:sections.all.heading_size.options__2.label"
+            },
+            {
+              "value": "h0",
+              "label": "t:sections.all.heading_size.options__3.label"
+            },
+            {
+              "value": "hxl",
+              "label": "t:sections.all.heading_size.options__4.label"
+            },
+            {
+              "value": "hxxl",
+              "label": "t:sections.all.heading_size.options__5.label"
+            }
+          ],
+          "default": "h1",
+          "label": "t:sections.all.heading_size.label"
+        },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_heading_alignment",
+      "label": "Mobile heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "text",
+      "id": "color_option_name",
+      "label": "Color option name",
+      "default": "Color"
+    },
+    {
+      "type": "text",
+      "id": "size_option_name",
+      "label": "Size option name",
+      "default": "Size"
+    },
+    {
+      "type": "text",
+      "id": "size_placeholder",
+      "label": "Size placeholder text",
+      "default": "Choose your size"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Add to cart button text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "cart_bubble_section",
+      "label": "Cart bubble section id",
+      "info": "The Shopify section id used to re-render the cart icon bubble after add to cart.",
+      "default": "cart-icon-bubble"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image_block",
+      "name": "Image block",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "header",
+          "content": "Plus icon position"
+        },
+        {
+          "type": "range",
+          "id": "plus_horizontal",
+          "label": "Horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 80
+        },
+        {
+          "type": "range",
+          "id": "plus_vertical",
+          "label": "Vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 20
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the look gallery",
+      "blocks": [
+        { "type": "image_block" },
+        { "type": "image_block" },
+        { "type": "image_block" },
+        { "type": "image_block" },
+        { "type": "image_block" },
+        { "type": "image_block" }
+      ]
+    }
+  ]
+}
+{% endschema %}
