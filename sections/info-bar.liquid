@@ -1,0 +1,80 @@
+<div class="color-{{ section.settings.color_scheme }} gradient info_bar_section">
+    <div class="page-width">
+        {% if section.settings.desktop_text != blank %}
+            <div class="desktop_text {% if section.settings.mobile_text != blank %}hide_desktop_text{% endif %}">
+                <p>{{section.settings.desktop_text}}</p>
+            </div>
+        {% endif %} 
+        {% if section.settings.mobile_text != blank %}
+            <div class="mobile_text">
+                <p>{{section.settings.mobile_text}}</p>
+            </div>
+        {% endif %} 
+    </div>
+</div>
+
+{% style %}
+    .info_bar_section {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    .desktop_text p {
+        margin: 0;
+        text-align: center;
+        line-height: 13.42px;
+        color: rgba(var(--color-foreground));
+    }
+    @media (min-width: 768px) {
+        .mobile_text {
+            display: none;
+        }
+    }
+    @media (max-width: 768px) {
+        .desktop_text {
+            display: none;
+        }
+        .mobile_text p {
+            margin: 0;
+            font-size: 14px;
+            text-align: center;
+            line-height: 13.42px;
+            color: rgba(var(--color-foreground));
+        }
+    }
+{% endstyle %}
+
+{%  schema  %}
+{
+  "name": "Info bar",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "t:sections.all.colors.label",
+        "default": "scheme-1"
+    },
+    {
+        "type": "text",
+        "id": "desktop_text",
+        "label": "Desktop info",
+        "default": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL"
+    },
+    {
+        "type": "text",
+        "id": "mobile_text",
+        "label": "Mobile info",
+        "default": "SUSTAINABLE, ETHICALLY MADE ACTIVEWEAR"
+    },
+  ],
+  "presets": [
+    {
+        "name": "Info bar",
+    }
+  ]
+}
+{% endschema %}
