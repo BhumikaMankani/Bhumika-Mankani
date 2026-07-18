@@ -1,75 +1,184 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero_banner_HKKXmk": {
+      "type": "hero-banner",
       "blocks": {
-        "heading": {
+        "heading_hyKzNF": {
           "type": "heading",
           "settings": {
-            "heading": "Browse our latest products",
+            "heading": "The Gift Guide",
+            "heading_tag": "h1",
             "heading_size": "h0"
           }
         },
-        "button": {
-          "type": "buttons",
+        "text_QbYgkP": {
+          "type": "text",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "text": "<p>Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.</p>",
+            "mobile_text": "<p>Discover Joy: Your Ultimate Holiday Gift Destination.</p>",
+            "text_size": "body-size-medium"
+          }
+        },
+        "button_FW7NiL": {
+          "type": "button",
+          "settings": {
+            "button_label": "Shop Now",
+            "button_link": "shopify://collections",
+            "button_style_secondary": false,
+            "open_in_new_tab": false
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "heading_hyKzNF",
+        "text_QbYgkP",
+        "button_FW7NiL"
       ],
+      "name": "Hero banner",
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "image": "shopify://shop_images/Group_1000008197.png",
+        "image_mobile": "shopify://shop_images/Frame_7.png",
+        "image_height": "adapt",
+        "overlay_opacity": 0,
+        "color_scheme": "",
+        "desktop_horizontal": "left",
+        "desktop_vertical": "bottom",
+        "mobile_content_position": "top",
+        "mobile_horizontal": "center",
+        "mobile_vertical": "center",
+        "button_hover_label_color": "#000000",
+        "button_hover_background_color": "#FFF544"
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "info_bar_DLKVHX": {
+      "type": "info-bar",
+      "name": "Info bar",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "color_scheme": "scheme-a670f934-3acb-406a-9525-d1584438cb3e",
+        "desktop_text": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL",
+        "mobile_text": "SUSTAINABLE, ETHICALLY MADE ACTIVEWEAR"
+      }
+    },
+    "shop_the_look_gallery_Aw4NKV": {
+      "type": "shop-the-look-gallery",
+      "blocks": {
+        "image_block_qKFVTn": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_822.png",
+            "product": "black-leather-bag",
+            "plus_horizontal": 61,
+            "plus_horizontal_decimal": 8,
+            "plus_vertical": 56,
+            "plus_vertical_decimal": 2,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        },
+        "image_block_YWcmR4": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_823.png",
+            "product": "blue-silk-tuxedo",
+            "plus_horizontal": 84,
+            "plus_horizontal_decimal": 8,
+            "plus_vertical": 52,
+            "plus_vertical_decimal": 5,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        },
+        "image_block_7Cet3c": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_824.png",
+            "product": "chequered-red-shirt",
+            "plus_horizontal": 62,
+            "plus_horizontal_decimal": 8,
+            "plus_vertical": 21,
+            "plus_vertical_decimal": 0,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        },
+        "image_block_z9PMpB": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_825.png",
+            "product": "classic-leather-jacket",
+            "plus_horizontal": 72,
+            "plus_horizontal_decimal": 5,
+            "plus_vertical": 19,
+            "plus_vertical_decimal": 0,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        },
+        "image_block_6dFEz9": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_826.png",
+            "product": "classic-varsity-top",
+            "plus_horizontal": 52,
+            "plus_horizontal_decimal": 5,
+            "plus_vertical": 26,
+            "plus_vertical_decimal": 0,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        },
+        "image_block_U3AitV": {
+          "type": "image_block",
+          "settings": {
+            "image": "shopify://shop_images/image_827.png",
+            "product": "dark-denim-top",
+            "plus_horizontal": 76,
+            "plus_horizontal_decimal": 5,
+            "plus_vertical": 40,
+            "plus_vertical_decimal": 0,
+            "trigger_variant": "M / Black",
+            "free_product": "dark-winter-jacket"
+          }
+        }
+      },
+      "block_order": [
+        "image_block_qKFVTn",
+        "image_block_YWcmR4",
+        "image_block_7Cet3c",
+        "image_block_z9PMpB",
+        "image_block_6dFEz9",
+        "image_block_U3AitV"
+      ],
+      "name": "Shop the look gallery",
+      "settings": {
+        "heading": "Tisso vison in the wild",
+        "heading_size": "h1",
+        "heading_alignment": "left",
+        "mobile_heading_alignment": "center",
+        "padding_top": 90,
+        "padding_bottom": 50,
+        "mobile_padding_top": 40,
+        "mobile_padding_bottom": 40,
+        "color_option_name": "Color",
+        "size_option_name": "Size",
+        "size_placeholder": "Choose your size",
+        "add_to_cart_text": "Add to cart",
+        "cart_bubble_section": "cart-icon-bubble"
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero_banner_HKKXmk",
+    "info_bar_DLKVHX",
+    "shop_the_look_gallery_Aw4NKV"
   ]
 }
