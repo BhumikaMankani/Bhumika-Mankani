@@ -1,7 +1,7 @@
 {%- style -%}
   #shoplook-{{ section.id }} {
     padding-top: {{ section.settings.padding_top }}px;
-    padding-bottom: {{ section.settings.padding_bottom }}px;
+    padding-bottom: {{ section.settings.padding_bottom | plus: 1 }}px;
   }
 
   #shoplook-{{ section.id }} .shoplook-heading {
@@ -25,14 +25,14 @@
   /* 2 columns on mobile */
   @media screen and (max-width: 749px) {
     #shoplook-{{ section.id }} .shoplook-grid {
-      gap: 12px;
+      gap: 4px;
     }
     #shoplook-{{ section.id }} .shoplook-heading {
       text-align: {{ section.settings.mobile_heading_alignment }};
     }
     #shoplook-{{ section.id }} .shoplook-block {
-      flex: 0 0 calc((100% - 12px) / 2);
-      max-width: calc((100% - 12px) / 2);
+      flex: 0 0 calc((100% - 4px) / 2);
+      max-width: calc((100% - 4px) / 2);
     }
     #shoplook-{{ section.id }} .shoplook-heading {
       margin-bottom: 20px;
@@ -58,7 +58,6 @@
     width: 100%;
     height: 100%;
   }
-
   /* Plus icon, positioned via block settings */
   #shoplook-{{ section.id }} .shoplook-plus {
     position: absolute;
@@ -195,6 +194,12 @@
       padding-top: {{ section.settings.mobile_padding_top }}px;
       padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
     }
+    #shoplook-{{ section.id }} button.shoplook-plus {
+      width: 15.714285850524902px;
+      height: 15.714285850524902px;
+      top: 28px !important;
+      left: 75% !important;
+    }
   }
 {%- endstyle -%}
 
@@ -239,13 +244,18 @@
               <button
                 type="button"
                 class="shoplook-plus"
-                style="left: {{ block.settings.plus_horizontal }}%; top: {{ block.settings.plus_vertical }}%;"
+                style="
+                left: {{ block.settings.plus_horizontal }}.{{ block.settings.plus_horizontal_decimal }}%;
+                top: {{ block.settings.plus_vertical }}.{{ block.settings.plus_vertical_decimal }}%;
+                "
                 aria-label="View product info"
                 data-shoplook-trigger="{{ block.id }}"
               >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.98047 0.75V9.21154" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                  <path d="M0.75 4.98071H9.21154" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
                 </svg>
+
               </button>
 
               {% render 'product-popup', block: block, product: product %}
@@ -268,7 +278,6 @@
     root.querySelectorAll('.shoplook-popup').forEach(function (popup) {
       console.log("exceptId", exceptId);
       if (!exceptId || popup.dataset.shoplookPopup !== exceptId) {
-          document.body.style.overflow = "hidden";
           popup.hidden = true;
       } 
     });
@@ -277,17 +286,20 @@
   root.addEventListener('click', function (e) {
     var trigger = e.target.closest('[data-shoplook-trigger]');
     var closeBtn = e.target.closest('[data-shoplook-close]');
-    var popupContent = e.target.closest('.shoplook-popup'); // NEW
+    var popup = e.target.closest('.shoplook-popup');
+    var popupContent = e.target.closest('.shoplook-popup_content');
 
     if (trigger) {
       var id = trigger.getAttribute('data-shoplook-trigger');
-      var popup = root.querySelector('#shoplook-popup-' + id);
-      if (popup) {
+      var popupElement = root.querySelector('#shoplook-popup-' + id);
+
+      if (popupElement) {
         document.body.style.overflow = "hidden";
-        var isHidden = popup.hidden;
+        var isHidden = popupElement.hidden;
         closeAll(id);
-        popup.hidden = !isHidden;
+        popupElement.hidden = !isHidden;
       }
+
       e.stopPropagation();
       return;
     }
@@ -295,19 +307,25 @@
     if (closeBtn) {
       var closeId = closeBtn.getAttribute('data-shoplook-close');
       var closePopup = root.querySelector('#shoplook-popup-' + closeId);
-      if (closePopup) closePopup.hidden = true;
+
+      if (closePopup) {
+        closePopup.hidden = true;
+      }
+
       document.body.style.overflow = "visible";
-      e.stopPropagation();
       return;
     }
 
+    // Click inside popup content → keep open
     if (popupContent) {
-      // Click landed on a swatch, the size select, the price, add-to-cart, etc.
-      // Let it work — don't treat it as a "click outside" that should close the popup.
       return;
     }
 
-    closeAll(null);
+    // Click on overlay (.shoplook-popup but outside content) → close
+    if (popup) {
+      popup.hidden = true;
+      document.body.style.overflow = "visible";
+    }
   });
 
   document.addEventListener('click', function (e) {
@@ -493,6 +511,15 @@
         },
         {
           "type": "range",
+          "id": "plus_horizontal_decimal",
+          "label": "Horizontal Decimal",
+          "min": 0,
+          "max": 9,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
           "id": "plus_vertical",
           "label": "Vertical position",
           "min": 0,
@@ -500,6 +527,26 @@
           "step": 1,
           "unit": "%",
           "default": 20
+        },
+        {
+          "type": "range",
+          "id": "plus_vertical_decimal",
+          "label": "Vertical Decimal",
+          "min": 0,
+          "max": 9,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "trigger_variant",
+          "label": "Trigger Variant",
+          "info": "Example: Medium / Black"
+        },
+        {
+          "type": "product",
+          "id": "free_product",
+          "label": "Free Product"
         }
       ]
     }

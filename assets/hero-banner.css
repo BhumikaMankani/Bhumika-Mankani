@@ -45,8 +45,8 @@
 }
 
 .hero-banner[data-image-height=adapt] .hero-banner__media-wrapper img.hero-banner__image {
-    position: absolute;
-    inset: 0;
+  position: absolute;
+  inset: 0;
 }
 
 /* Swap in the mobile-specific image, when supplied, under 750px */
@@ -103,6 +103,10 @@
     min-height: 400px;
   }
 
+  .hero-banner__content {
+    margin-left: 17px;
+  }
+
   .hero-banner[data-image-height='medium'] .hero-banner__media-wrapper {
     min-height: 550px;
   }
@@ -138,16 +142,16 @@
 }
 
 a.button.hero-banner__button {
-    padding-left: 55px;
-    gap: 29px;
-    padding-right: 24px;
+  padding-left: 55px;
+  gap: 29px;
+  padding-right: 24px;
 }
 
 .hero-banner__text.rte.body-size-medium {
-    font-size: 20px;
-    line-height: normal;
-    margin-bottom: 46px;
-    color: rgba(var(--color-foreground));
+  font-size: 20px;
+  line-height: normal;
+  margin-bottom: 46px;
+  color: rgba(var(--color-foreground));
 }
 
 /* -------------------------
@@ -187,39 +191,40 @@ a.button.hero-banner__button {
    Mobile content position (< 750px)
    Options: over_image | top | bottom
    ------------------------- */
-@media (max-width: 990px) {   
-    /* over_image: content absolutely overlays the media, aligned per settings */
-    .hero-banner[data-mobile-position='over_image'] .hero-banner__content-wrapper {
-        position: absolute;
-        display: flex;
-        justify-content: var(--hero-banner-mobile-justify, center);
-        align-items: var(--hero-banner-mobile-align, center);
-    }
+@media (max-width: 990px) {
 
-    h1.hero-banner__heading.h0 {
-        font-size: 30px;
-        font-family: var(--font-body-medium-family);
-    }
+  /* over_image: content absolutely overlays the media, aligned per settings */
+  .hero-banner[data-mobile-position='over_image'] .hero-banner__content-wrapper {
+    position: absolute;
+    display: flex;
+    justify-content: var(--hero-banner-mobile-justify, center);
+    align-items: var(--hero-banner-mobile-align, center);
+  }
 
-    .hero-banner {
-      flex-direction: column-reverse;
-    }
+  h1.hero-banner__heading.h0 {
+    font-size: 30px;
+    font-family: var(--font-body-medium-family);
+  }
 
-    .hero-banner[data-mobile-position='over_image'] .hero-banner__content {
-        text-align: center;
-    }
+  .hero-banner {
+    flex-direction: column-reverse;
+  }
 
-    /* top: content stacks above the image */
-    .hero-banner[data-mobile-position='top'] .hero-banner__cosntent-wrapper {
-        order: -1;
-        position: static;
-    }
+  .hero-banner[data-mobile-position='over_image'] .hero-banner__content {
+    text-align: center;
+  }
 
-    /* bottom: content stacks below the image (default flow order) */
-    .hero-banner[data-mobile-position='bottom'] .hero-banner__content-wrapper {
-        order: 1;
-        position: static;
-    } 
+  /* top: content stacks above the image */
+  .hero-banner[data-mobile-position='top'] .hero-banner__cosntent-wrapper {
+    order: -1;
+    position: static;
+  }
+
+  /* bottom: content stacks below the image (default flow order) */
+  .hero-banner[data-mobile-position='bottom'] .hero-banner__content-wrapper {
+    order: 1;
+    position: static;
+  }
 }
 
 @media (min-width: 750px) {
@@ -228,24 +233,29 @@ a.button.hero-banner__button {
   }
 }
 
-@media (max-width: 749px) {
+@media (max-width: 990px) {
   .hero-banner[data-mobile-position='top'] .hero-banner__content .hero-banner__button-wrapper {
     display: none;
   }
+
   .hero-banner__text.rte.body-size-medium {
     font-size: 16px;
   }
+
   .hero-banner__text.rte.body-size-medium {
     margin-bottom: 0px;
     margin-top: 20px;
   }
+
   .hero-banner__text {
     max-width: 340px;
     margin: auto;
   }
+
   .hero-banner[data-mobile-position='top'] .hero-banner__content {
     text-align: center;
   }
+
   .hero-banner[data-mobile-position='top'] .hero-banner__button-wrapper {
     position: absolute;
     z-index: 2;
@@ -256,6 +266,7 @@ a.button.hero-banner__button {
     align-items: center;
     justify-content: center;
   }
+
   a.button.hero-banner__button {
     padding-right: 20px;
     max-width: 193px;

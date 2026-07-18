@@ -69,19 +69,35 @@
             {%- if option_name_down == color_option_name -%}
               <div class="shoplook-swatches" role="group" aria-label="{{ option.name }}">
                 {%- for value in option.values -%}
-                  {% comment %} {% assign color_meta = blank %}
+                  {% assign color_meta = blank %}
+
                   {% for variant in product.variants %}
-                    {% if variant.option1 == value %}
+                    {% if variant.option2 == value %}
                       {% assign color_meta = variant.metafields.custom.color.value %}
                       {% break %}
                     {% endif %}
-                  {% endfor %} {% endcomment %}
+                  {% endfor %}
+
+                  {% if color_meta == blank %}
+                    {% assign color_name = value | downcase %}
+
+                    {% case color_name %}
+                      {% when 'black' %}
+                        {% assign color_meta = '#000000' %}
+                      {% when 'white' %}
+                        {% assign color_meta = '#ffffff' %}
+                      {% else %}
+                        {% assign color_meta = '#cccccc' %}
+                    {% endcase %}
+                  {% endif %}
+
                   <button
                     type="button"
-                    class="shoplook-swatch{% if option.selected_value == value %} is-selected{% endif %}"
+                    class="shoplook-swatch"
                     data-option-position="{{ option.position }}"
                     data-value="{{ value | escape }}"
                   >
+                  <span style="background:{{color_meta}};" class="custom_color_meta"></span>
                     <span class="shoplook-swatch-text">{{ value }}</span>
                   </button>
                 {%- endfor -%}
@@ -90,87 +106,72 @@
             {%- elsif option_name_down == size_option_name -%}
               <div class="shoplook-custom-select" data-custom-select>
 
-        <button
-            type="button"
-            class="shoplook-custom-select__trigger"
-            data-trigger>
-
-            <span data-selected>
-                {{ section.settings.size_placeholder }}
-            </span>
-
-            <span class="custom_button_select_trigger">
-              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1.06067 1.06067L7.06067 7.06067L13.0607 1.06067" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-              </svg>
-            </span>
-        </button>
-
-        <div
-            class="shoplook-custom-select__dropdown"
-            data-dropdown>
-
-            {% for value in option.values %}
                 <button
                     type="button"
-                    class="shoplook-custom-option {% if option.selected_value == value %}is-active{% endif %}"
-                    data-value="{{ value }}">
-                    {{ value }}
+                    class="shoplook-custom-select__trigger"
+                    data-trigger>
+
+                    <span data-selected>
+                        {{ section.settings.size_placeholder }}
+                    </span>
+
+                    <span class="custom_button_select_trigger">
+                      <svg width="15" height="9" viewBox="0 0 15 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1.06067 1.06067L7.06067 7.06067L13.0607 1.06067" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+                      </svg>
+                    </span>
                 </button>
-            {% endfor %}
 
-        </div>
+                <div
+                    class="shoplook-custom-select__dropdown"
+                    data-dropdown>
 
-        <select
-            class="shoplook-size-select"
-            hidden
-            data-option-position="{{ option.position }}">
+                    {% for value in option.values %}
+                        <button
+                            type="button"
+                            class="shoplook-custom-option {% if option.selected_value == value %}is-active{% endif %}"
+                            data-value="{{ value }}">
+                            {{ value }}
+                        </button>
+                    {% endfor %}
 
-            {% for value in option.values %}
-                <option
-                    value="{{ value }}"
-                    {% if option.selected_value == value %}selected{% endif %}>
-                    {{ value }}
-                </option>
-            {% endfor %}
+                </div>
 
-        </select>
+                <select
+                    class="shoplook-size-select"
+                    hidden
+                    data-option-position="{{ option.position }}">
 
-      </div>
-          {% comment %} <div class="shoplook-select-wrap">
-            <select class="shoplook-size-select" data-option-position="{{ option.position }}">
-              <option value="" data-placeholder disabled {% if option.selected_value == blank %}selected{% endif %}>
-                {{ block.settings.size_placeholder | default: 'Choose your size' }}
-              </option>
-              {%- for value in option.values -%}
-                <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>
-                  {{ value }}
-                </option>
-              {%- endfor -%}
-            </select>
-            <span class="shoplook-select-chevron" aria-hidden="true">
-              <svg width="14" height="9" viewBox="0 0 14 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M1 1L7 7L13 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-          </div>  {% endcomment %}
+                    {% for value in option.values %}
+                        <option
+                            value="{{ value }}"
+                            {% if option.selected_value == value %}selected{% endif %}>
+                            {{ value }}
+                        </option>
+                    {% endfor %}
 
-        {%- else -%}
-          {%- comment -%} Fallback: render any other option as a plain select {%- endcomment -%}
-          <div class="shoplook-select-wrap">
-            <select class="shoplook-generic-select" data-option-position="{{ option.position }}">
-              {%- for value in option.values -%}
-                <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>
-                  {{ value }}
-                </option>
-              {%- endfor -%}
-            </select>
-          </div>
-        {%- endif -%}
+                </select>
+
+              </div>
+            {%- else -%}
+              {%- comment -%} Fallback: render any other option as a plain select {%- endcomment -%}
+              <div class="shoplook-select-wrap">
+                <select class="shoplook-generic-select" data-option-position="{{ option.position }}">
+                  {%- for value in option.values -%}
+                    <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>
+                      {{ value }}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
       </div>
     {%- endfor -%}
   </div>
 
+  {% assign free_product = block.settings.free_product %}
+  <input id="free-product-{{ block.id }}" value="{{ free_product.selected_or_first_available_variant.id }}" hidden>
+  <input id="trigger_variant-{{ block.id }}" value="{{ block.settings.trigger_variant }}" hidden>
   <button
     type="button"
     class="shoplook-add-to-cart button button--primary"
@@ -216,6 +217,16 @@
     overflow: hidden;
   }
 
+  span.custom_color_meta {
+    width: 5.807142734527588px;
+    display: inline-block;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+  }
   .shoplook-options {
     font-family: 'Jost';
   }
@@ -434,7 +445,10 @@
   var priceEl = document.getElementById('shoplook-popup-price-' + blockId);
   var imageEl = document.getElementById('shoplook-popup-image-' + blockId);
   var addToCartBtn = document.getElementById('shoplook-add-to-cart-' + blockId);
+  var freeProduct = document.getElementById('free-product-' + blockId);
+  var freeProductVaraintCheck = document.getElementById('trigger_variant-' + blockId).value;
 
+  var freeProductValue = freeProduct.value;
   var optionInputs = root.querySelectorAll('[data-option-position]');
   var swatchButtons = root.querySelectorAll('.shoplook-swatch');
   var selects = root.querySelectorAll('select[data-option-position]');
@@ -566,27 +580,6 @@
     });
   });
 
-  function refreshCartBubble() {
-    var url = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root
-      ? window.Shopify.routes.root
-      : '/') + '?sections=' + CART_BUBBLE_SECTION;
-
-    fetch(url)
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        var html = data[CART_BUBBLE_SECTION];
-        if (!html) return;
-        var parser = new DOMParser();
-        var doc = parser.parseFromString(html, 'text/html');
-        var newBubble = doc.querySelector(CART_BUBBLE_SELECTOR);
-        var currentBubble = document.querySelector(CART_BUBBLE_SELECTOR);
-        if (newBubble && currentBubble) {
-          currentBubble.innerHTML = newBubble.innerHTML;
-        }
-      })
-      .catch(function () { /* fail silently, cart still updated server-side */ });
-  }
-
   function trackAddToCart(variant, quantity) {
     document.dispatchEvent(new CustomEvent('shoplook:added-to-cart', {
       bubbles: true,
@@ -608,17 +601,36 @@
     var originalText = addToCartBtn.querySelector('.shoplook-atc-text').textContent;
     addToCartBtn.disabled = true;
 
+    var variant = currentVariant();
+    var items = [
+      {
+        id: variantId,
+        quantity: 1
+      }
+    ];  
+
+    if (
+      variant &&
+      freeProductVaraintCheck != null &&
+      variant.title == freeProductVaraintCheck
+    ) {
+      items.push({
+        id: freeProductValue,
+        quantity: 1
+      });
+    }
+
     fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+      body: JSON.stringify({ items: items })
     })
       .then(function (res) {
         if (!res.ok) return res.json().then(function (err) { throw err; });
         return res.json();
       })
       .then(function (item) {
-        refreshCartBubble();
+        window.location.href = '/cart';
         var variant = variants.find(function (v) { return String(v.id) === String(variantId); });
         if (variant) trackAddToCart(variant, 1);
       })
